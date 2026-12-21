@@ -1,5 +1,5 @@
-@font-face { font-family: "Fredoka"; src: url("fonts/Fredoka.ttf") format("truetype"); font-weight: 300 700; font-display: swap; }
-@font-face { font-family: "Jua"; src: url("fonts/Jua.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Fredoka"; src: url("fonts/Fredoka-Bold.ttf") format("truetype"); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: "Jua"; src: url("fonts/Jua-Regular.ttf") format("truetype"); font-display: swap; }
 /* 공개 전까지는 분홍/파랑 금지: 중립(크림·베이지·남색 톤)만 사용 */
 :root {
   --bg: #f7f1e6;
@@ -115,7 +115,7 @@ button#startBtn:active { transform: scale(.94); }
 .reveal-text svg { width: 1.5em; height: 1.4em; vertical-align: -.3em; margin-left: .15em; }
 
 /* 산모수첩: 아이보리 하드커버 스프링 노트 */
-@font-face { font-family: "GowunBatang"; src: url("fonts/GowunBatang.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "GowunBatang"; src: url("fonts/GowunBatang-Regular.ttf") format("truetype"); font-display: swap; }
 .book-wrap { --P: min(97vw, 64vh, 520px); --H: calc(var(--P) * 1.1); --ink: #3a3631; }
 .zoom { transition: transform 1.6s cubic-bezier(.5,.05,.3,1); }
 .zoom.small { transform: scale(.62); }
