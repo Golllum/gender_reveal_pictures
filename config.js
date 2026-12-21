@@ -22,9 +22,9 @@ window.CONFIG = {
     { type: "photo", image: "images/week09.jpg", label: "9주", caption: "9주, 하루하루 쑥쑥 커가는 중이에요", duration: 2000 },
     { type: "photo", image: "images/week10.jpg", label: "10주", caption: "10주, 이제 제법 아기 모습이죠?", duration: 2000 },
     { type: "photo", image: "images/week11.jpg", label: "11주", caption: "11주, 엄마 아빠 목소리가 들려요", duration: 2000 },
-    { type: "photo", image: "images/week09.jpg", label: "9주", caption: "12주, 손가락 발가락이 또렷해졌어요", duration: 2000 },
-    { type: "photo", image: "images/week10.jpg", label: "10주", caption: "13주, 쑥쑥 자라며 움직이고 있어요", duration: 2000 },
-    { type: "photo", image: "images/week11.jpg", label: "11주", caption: "14주, 엄마 아빠를 만날 날이 가까워져요", duration: 2000 },
+    { type: "photo", image: "images/week12.jpg", label: "12주", caption: "12주, 손가락 발가락이 또렷해졌어요", duration: 2000 },
+    { type: "photo", image: "images/week13.jpg", label: "13주", caption: "13주, 쑥쑥 자라며 움직이고 있어요", duration: 2000 },
+    { type: "photo", image: "images/week14.jpg", label: "14주", caption: "14주, 엄마 아빠를 만날 날이 가까워져요", duration: 2000 },
     {
       type: "baby",
       lines: [
