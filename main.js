@@ -45,6 +45,28 @@ async function show(el) {
 
 let photoCount = 0;
 
+// 사진 화면 상단의 가랜드(깃발 줄) 제목
+function garlandSvg(text) {
+  const chars = [...text], n = chars.length;
+  const colors = ["#ff8fab", "#ffc23d", "#5cc8ff", "#7bd88f", "#b69cff", "#ff9a5c"];
+  let flags = "", k = 0;
+  chars.forEach((ch, i) => {
+    if (ch === " ") return;
+    const t = 0.07 + 0.86 * (i + 0.5) / n;
+    const x = (1 - t) ** 2 * -10 + 2 * t * (1 - t) * 180 + t ** 2 * 370;
+    const y = (1 - t) ** 2 * 8 + 2 * t * (1 - t) * 58 + t ** 2 * 8;
+    const a = Math.atan2(100 * (1 - 2 * t), 380) * 180 / Math.PI;
+    const c = colors[k++ % colors.length];
+    const mark = ch === "♥"
+      ? `<path d="M0 32 C-16 20 -14 7 -6 7 C-2 7 0 10 0 12 C0 10 2 7 6 7 C14 7 16 20 0 32 Z" fill="#ff5c7a"/>`
+      : `<text x="0" y="27" text-anchor="middle" fill="${c}">${ch}</text>`;
+    flags += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(1)})">
+      <rect x="-19" y="-2" width="38" height="42" rx="4" fill="#fff" stroke="#e6d9c4" stroke-width="1.5"/>${mark}</g>`;
+  });
+  return `<svg class="garland" viewBox="0 0 360 120" aria-label="${text.replace("♥", "")}" role="img">
+    <path d="M-10 8 Q180 58 370 8" fill="none" stroke="#9a7650" stroke-width="3" stroke-linecap="round"/>${flags}</svg>`;
+}
+
 /* ---------- 장면 5종 ---------- */
 const scenes = {
   // 폴라로이드 9장을 한 화면에 보여준다. 사진을 누르면 가운데로 확대(뒷배경 dim), 다시 누르면 축소. "다음"을 누르면 다음 장면.
@@ -54,7 +76,7 @@ const scenes = {
       <div class="thumb" role="button" tabindex="0" aria-label="${s.label ?? ""} 사진 크게 보기" style="--tilt:${tilts[i % tilts.length]}deg">
         <div class="img">${s.label ?? ""}</div><p class="tag">${s.label ?? ""}</p>
       </div>`).join("");
-    const el = makeScene("", `<div class="photos"><div class="grid">${thumbs}</div><button class="next-btn" type="button">다음</button></div>`);
+    const el = makeScene("", `<div class="photos">${garlandSvg("WELCOME♥")}<div class="grid">${thumbs}</div><button class="next-btn" type="button">다음</button></div>`);
     const cards = [...el.querySelectorAll(".thumb")];
     cards.forEach((card, i) => {
       const probe = new Image();
