@@ -47,43 +47,64 @@ let photoCount = 0;
 
 /* ---------- 장면 5종 ---------- */
 const scenes = {
-  // 고서(마법책): 표지 -> 열리며 확대 -> 오른쪽 페이지를 한 장씩 넘김 -> 책이 통째로 덮임 -> 뿅 사라짐
+  // 폴라로이드 9장을 한 화면에 보여준다. 사진을 누르면 가운데로 확대(뒷배경 dim), 다시 누르면 축소. "다음"을 누르면 다음 장면.
   async photo(list) {
-    const n = list.length;
-    const el = makeScene("", `<div class="book-wrap"><div class="zoom small"><div class="book closed-right">${bookHtml(list)}</div></div></div>`);
-    const wrap = el.querySelector(".book-wrap"), zoom = el.querySelector(".zoom"), book = el.querySelector(".book");
-    const leaves = [...el.querySelectorAll(".leaf")];
-    el.querySelectorAll(".photo-page .img").forEach((box, i) => {
+    const tilts = [-3, 2, -1.5, 2.5, -2, 3, -2.5, 1.5, -3.5];
+    const thumbs = list.map((s, i) => `
+      <div class="thumb" role="button" tabindex="0" aria-label="${s.label ?? ""} 사진 크게 보기" style="--tilt:${tilts[i % tilts.length]}deg">
+        <div class="img">${s.label ?? ""}</div><p class="tag">${s.label ?? ""}</p>
+      </div>`).join("");
+    const el = makeScene("", `<div class="photos"><div class="grid">${thumbs}</div><button class="next-btn" type="button">다음</button></div>`);
+    const cards = [...el.querySelectorAll(".thumb")];
+    cards.forEach((card, i) => {
       const probe = new Image();
-      probe.onload = () => { box.style.backgroundImage = `url("${list[i].image}")`; box.textContent = ""; };
+      probe.onload = () => { const box = card.querySelector(".img"); box.style.backgroundImage = `url("${list[i].image}")`; box.textContent = ""; };
       probe.src = list[i].image; // 실패하면 라벨이 적힌 임시 화면 유지
     });
-    let turned = 0;
-    const turn = async (i) => {            // i번째 장을 넘긴다
-      const leaf = leaves[i];
-      leaf.style.zIndex = 300;
-      leaf.classList.add("turned");
-      await sleep(1500);
-      leaf.style.zIndex = 100 + ++turned;
+
+    let busy = false;
+    const open = async (i) => {
+      if (busy) return;
+      busy = true;
+      const thumb = cards[i], s = list[i];
+      const dim = document.createElement("div");
+      dim.className = "dim";
+      const big = document.createElement("div");
+      big.className = "zoomcard";
+      big.innerHTML = `<div class="img">${s.label ?? ""}</div><p class="cap">${fill(s.caption)}</p>`;
+      const bg = thumb.querySelector(".img").style.backgroundImage;
+      if (bg) { const bi = big.querySelector(".img"); bi.style.backgroundImage = bg; bi.textContent = ""; }
+      el.append(dim, big);
+      const from = thumb.getBoundingClientRect(), to = big.getBoundingClientRect();
+      const tilt = parseFloat(getComputedStyle(thumb).getPropertyValue("--tilt")) || 0;
+      const fromTf = `translate(${from.left + from.width / 2 - (to.left + to.width / 2)}px, ${from.top + from.height / 2 - (to.top + to.height / 2)}px) rotate(${tilt}deg) scale(${from.width / to.width}, ${from.height / to.height})`;
+      thumb.style.visibility = "hidden";
+      const opts = { duration: 520, easing: "cubic-bezier(.3,.8,.3,1)", fill: "forwards" };
+      dim.animate([{ opacity: 0 }, { opacity: 1 }], opts);
+      big.querySelector(".cap").animate([{ opacity: 0 }, { opacity: 0, offset: .5 }, { opacity: 1 }], opts);
+      await big.animate([{ transform: fromTf }, { transform: "none" }], opts).finished;
+      busy = false;
+      const close = async () => {
+        if (busy) return;
+        busy = true;
+        const back = { ...opts, duration: 420 };
+        dim.animate([{ opacity: 1 }, { opacity: 0 }], back);
+        big.querySelector(".cap").animate([{ opacity: 1 }, { opacity: 0, offset: .5 }, { opacity: 0 }], back);
+        await big.animate([{ transform: "none" }, { transform: fromTf }], back).finished;
+        thumb.style.visibility = "";
+        dim.remove(); big.remove();
+        busy = false;
+      };
+      big.addEventListener("click", close, { once: true });
+      dim.addEventListener("click", close, { once: true });
     };
+    cards.forEach((card, i) => {
+      card.addEventListener("click", () => open(i));
+      card.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") open(i); });
+    });
 
     await show(el);
-    wrap.animate([{ transform: "scale(.4) rotate(-8deg)", opacity: 0 }, { transform: "scale(1.06) rotate(2deg)", opacity: 1, offset: .7 }, { transform: "scale(1) rotate(0)", opacity: 1 }], { duration: 900, easing: "ease-out", fill: "both" });
-    await sleep(2600);                     // 덮여 있는 표지를 보여준다
-
-    zoom.classList.remove("small");        // 표지가 열리면서 확대: 오른쪽 페이지만 크게 보인다
-    book.className = "book open";
-    await turn(0);
-    for (let i = 0; i < n; i++) {
-      await sleep(list[i].duration ?? 4500);
-      if (i < n - 1) await turn(i + 1);
-    }
-    zoom.classList.add("small");           // 마지막 장과 뒤표지가 함께 덮이며 책이 닫힌다
-    book.className = "book closed-left";
-    await turn(n);
-    await sleep(700);
-    wrap.animate([{ transform: "scale(1) rotate(0)", opacity: 1 }, { transform: "scale(1.15) rotate(-4deg)", opacity: 1, offset: .35 }, { transform: "scale(0) rotate(14deg)", opacity: 0 }], { duration: 800, easing: "cubic-bezier(.5,0,.8,.6)", fill: "forwards" });
-    await sleep(450);                      // 사라지는 도중 아기 장면이 이어진다
+    await new Promise((resolve) => el.querySelector(".next-btn").addEventListener("click", resolve, { once: true }));
   },
 
   async baby(s) {
@@ -137,60 +158,6 @@ const scenes = {
     await new Promise(() => {}); // 여운: 마지막 화면에 머문다
   },
 };
-
-/* ---------- 산모수첩(스프링) ---------- */
-const holes = (side) => `<span class="holes ${side}">${"<i></i>".repeat(12)}</span>`;
-const coils = `<div class="coils">${"<i></i>".repeat(12)}</div>`;
-const STICKERS = ["🌿", "🧸", "🌼", "🍃", "🐰", "⭐"];  // 문구 영역 오른쪽 아래에 붙이는 작은 스티커
-const heart = (label) => `<span class="badge"><svg viewBox="0 0 100 90" aria-hidden="true"><path d="M50 86 C-24 36 18 -12 50 24 C82 -12 124 36 50 86Z" fill="#f9bcc2" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg><b>${label ?? ""}</b></span>`;
-function bearHeadSvg() {
-  return `<svg viewBox="22 14 116 112" aria-hidden="true">
-    <circle cx="44" cy="40" r="17" fill="#b98560"/><circle cx="116" cy="40" r="17" fill="#b98560"/>
-    <circle cx="44" cy="41" r="9" fill="#e6bfa0"/><circle cx="116" cy="41" r="9" fill="#e6bfa0"/>
-    <circle cx="80" cy="76" r="44" fill="#c9966d"/>
-    <ellipse cx="80" cy="90" rx="21" ry="17" fill="#ecd3b6"/>
-    <ellipse cx="80" cy="83" rx="7" ry="5" fill="#5b3a2a"/>
-    <path d="M80 88 v5" stroke="#5b3a2a" stroke-width="2.4" stroke-linecap="round"/>
-    <path d="M68 94 Q80 108 92 94" stroke="#5b3a2a" stroke-width="2.6" fill="#f2a5a0" stroke-linejoin="round"/>
-    <path d="M56 72 Q63 64 70 72 M90 72 Q97 64 104 72" stroke="#3f2a20" stroke-width="3.4" fill="none" stroke-linecap="round"/>
-    <ellipse cx="53" cy="86" rx="7" ry="4.5" fill="#f0a9a4" opacity=".6"/><ellipse cx="107" cy="86" rx="7" ry="4.5" fill="#f0a9a4" opacity=".6"/>
-  </svg>`;
-}
-function bearSvg() {
-  return `<svg viewBox="0 0 160 190" aria-hidden="true">
-    <ellipse cx="80" cy="176" rx="46" ry="7" fill="rgba(90,60,50,.15)"/>
-    <ellipse cx="80" cy="140" rx="38" ry="40" fill="#b98560"/><ellipse cx="80" cy="146" rx="22" ry="26" fill="#ecd3b6"/>
-    <ellipse cx="46" cy="132" rx="11" ry="20" fill="#b98560" transform="rotate(18 46 132)"/><ellipse cx="114" cy="132" rx="11" ry="20" fill="#b98560" transform="rotate(-18 114 132)"/>
-    <ellipse cx="56" cy="172" rx="16" ry="9" fill="#a8734f"/><ellipse cx="104" cy="172" rx="16" ry="9" fill="#a8734f"/>
-    <circle cx="44" cy="40" r="17" fill="#b98560"/><circle cx="116" cy="40" r="17" fill="#b98560"/>
-    <circle cx="44" cy="41" r="9" fill="#e6bfa0"/><circle cx="116" cy="41" r="9" fill="#e6bfa0"/>
-    <circle cx="80" cy="76" r="44" fill="#c9966d"/>
-    <ellipse cx="80" cy="90" rx="21" ry="17" fill="#ecd3b6"/>
-    <ellipse cx="80" cy="83" rx="7" ry="5" fill="#5b3a2a"/>
-    <path d="M80 88 v6 M72 96 Q80 102 88 96" stroke="#5b3a2a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-    <circle cx="63" cy="70" r="4.2" fill="#3f2a20"/><circle cx="97" cy="70" r="4.2" fill="#3f2a20"/>
-    <circle cx="64.4" cy="68.6" r="1.4" fill="#fff"/><circle cx="98.4" cy="68.6" r="1.4" fill="#fff"/>
-    <ellipse cx="55" cy="84" rx="7" ry="4.5" fill="#f0a9a4" opacity=".55"/><ellipse cx="105" cy="84" rx="7" ry="4.5" fill="#f0a9a4" opacity=".55"/>
-    <path d="M64 114 L80 120 L96 114 L96 128 L80 122 L64 128Z" fill="#c9737a"/><circle cx="80" cy="121" r="4" fill="#b2575f"/>
-  </svg>`;
-}
-
-function bookHtml(list) {
-  const n = list.length;
-  const leaf = (front, back) => `<div class="leaf"><div class="face front">${front}</div><div class="face back">${back}</div></div>`;
-  const blank = `<div class="page left-page">${holes("r")}</div>`;  // 왼쪽 페이지는 아주 일부만 보이므로 꾸미지 않는다
-  const cover = `<div class="page cover">${holes("l")}<span class="frame"></span>
-    <div class="bear">${bearSvg()}</div>
-    <div class="label"><h2 class="cover-title">${fill(config.coverTitle)}</h2></div></div>`;
-  const photoPage = (s, k) => `<div class="page photo-page">${holes("l")}
-    <div class="pic"><div class="img">${s.label ?? ""}</div></div>
-    <p class="note">${fill(s.caption)}</p>${heart(s.label)}<span class="stk">${STICKERS[k % STICKERS.length]}</span></div>`;
-  const backCover = `<div class="page cover back-cover">${holes("r")}<span class="frame"></span><div class="bear head">${bearHeadSvg()}</div></div>`;
-  const out = [leaf(cover, blank)];
-  list.forEach((s, i) => out.push(leaf(photoPage(s, i), i === n - 1 ? backCover : blank)));
-  const leaves = out.map((h, i) => h.replace('class="leaf"', `class="leaf" style="z-index:${50 - i}"`)).join("");
-  return leaves + coils;
-}
 
 /* ---------- 그래픽(SVG, 중립색) ---------- */
 function babySvg(gender, ribbon) {
