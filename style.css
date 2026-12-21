@@ -116,9 +116,9 @@ button#startBtn:active { transform: scale(.94); }
 
 /* 산모수첩: 아이보리 하드커버 스프링 노트 */
 @font-face { font-family: "GowunBatang"; src: url("fonts/GowunBatang-Regular.ttf") format("truetype"); font-display: swap; }
-.book-wrap { --P: min(97vw, 64vh, 520px); --H: calc(var(--P) * 1.1); --ink: #3a3631; }
+.book-wrap { --P: min(86vw, 60vh, 480px); --H: calc(var(--P) * 1.1); --ink: #3a3631; }
 .zoom { transition: transform 1.6s cubic-bezier(.5,.05,.3,1); }
-.zoom.small { transform: scale(.62); }
+.zoom.small { transform: scale(.7); }
 .book { position: relative; width: calc(var(--P) * 2); height: var(--H); perspective: 2600px; transition: transform 1.6s cubic-bezier(.5,.05,.3,1); }
 .book.closed-right, .book.open { transform: translateX(calc(var(--P) * -.5)); }
 .book.closed-left { transform: translateX(calc(var(--P) * .5)); }
