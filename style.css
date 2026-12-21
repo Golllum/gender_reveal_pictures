@@ -1,0 +1,170 @@
+@font-face { font-family: "Fredoka"; src: url("fonts/Fredoka.ttf") format("truetype"); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: "Jua"; src: url("fonts/Jua.ttf") format("truetype"); font-display: swap; }
+/* 공개 전까지는 분홍/파랑 금지: 중립(크림·베이지·남색 톤)만 사용 */
+:root {
+  --bg: #f7f1e6;
+  --ink: #3b3a45;
+  --accent: #c9a96e;
+  --night: #14131a;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden;
+  background: var(--bg); color: var(--ink);
+  font-family: "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  -webkit-user-select: none; user-select: none; touch-action: manipulation;
+}
+body { transition: background 1.2s ease, color 1.2s ease; }
+body.dark { background: var(--night); color: #eee; }
+
+#stage { position: fixed; inset: 0; }
+.scene {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 24px; text-align: center;
+  opacity: 0; pointer-events: none; transition: opacity 1.6s ease;
+}
+.scene.active { opacity: 1; pointer-events: auto; }
+
+/* 시작 */
+#start { overflow: hidden; }
+.start-inner { position: relative; z-index: 1; }
+.logo { margin: 0 0 6px; display: flex; justify-content: center; }
+.logo svg { width: min(88vw, 400px); height: auto; overflow: visible; }
+.logo text { font-family: "Fredoka", "Jua", "Arial Rounded MT Bold", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; font-weight: 700; font-size: 150px; text-anchor: middle; stroke-width: 8px; stroke-linejoin: round; stroke-linecap: round; paint-order: stroke fill; }
+.logo text.small { font-size: 70px; stroke-width: 5px; }
+.bw { animation: bob 4.2s ease-in-out infinite; }
+.bw2 { animation-delay: .3s; } .bw3 { animation-delay: .6s; }
+@keyframes bob { 50% { transform: translateY(-10px); } }
+.deco i { position: absolute; font-style: normal; font-size: 30px; color: #f2b134; opacity: .8; animation: twinkle 3.4s ease-in-out infinite; }
+.deco i:nth-child(1) { left: -10%; top: -4%; } .deco i:nth-child(2) { right: -8%; top: 8%; color: #7ddc9b; animation-delay: .4s; }
+.deco i:nth-child(3) { left: -6%; bottom: 38%; color: #ff9a62; animation-delay: .8s; } .deco i:nth-child(4) { right: -10%; bottom: 30%; animation-delay: 1.2s; }
+.deco i:nth-child(5) { left: 40%; top: -12%; color: #b49be0; animation-delay: 1.6s; }
+@keyframes twinkle { 50% { transform: scale(1.5) rotate(20deg); opacity: .3; } }
+.start-sub { font-family: "Jua", sans-serif; font-weight: 400; font-size: 24px; line-height: 1.5; margin: 0 0 34px; font-weight: 600; }
+.start-sub b { font-size: 30px; border-bottom: 5px solid #ffd23f; }
+button#startBtn {
+  position: relative; overflow: hidden; isolation: isolate;
+  font-family: "Jua", "Fredoka", sans-serif; font-size: 40px; font-weight: 400; letter-spacing: .08em;
+  min-width: 230px; padding: 18px 60px 22px; border: 0; border-radius: 70px; color: #5a2e00;
+  background: radial-gradient(ellipse at 30% 18%, #ffe98a 0%, #ffc72c 45%, #f5a300 100%);
+  text-shadow: 0 2px 0 rgba(255,236,150,.8);
+  box-shadow: inset 0 -9px 14px rgba(190,100,0,.45), inset 0 6px 10px rgba(255,255,255,.55), 0 14px 18px rgba(0,0,0,.25);
+  animation: pulse 1.4s ease-in-out infinite; transition: transform .1s;
+}
+button#startBtn::before { /* 유광 하이라이트 */
+  content: ""; position: absolute; z-index: -1; left: 9%; right: 9%; top: 7%; height: 42%;
+  border-radius: 60px; background: linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,.05));
+}
+button#startBtn:active { transform: scale(.94); }
+@keyframes pulse { 50% { scale: 1.06; } }
+
+/* 사진·아기·케이크 공통 배경: 첫 화면과 이어지는 유치하고 알록달록한 파스텔 */
+.scene:not(#blackout) {
+  --c1: #ffe9a6; --c2: #c9f2dc;
+  background:
+    radial-gradient(circle, rgba(255,255,255,.55) 0 7px, transparent 8px) 0 0 / 56px 56px,
+    radial-gradient(circle, rgba(255,255,255,.35) 0 5px, transparent 6px) 28px 28px / 56px 56px,
+    linear-gradient(160deg, var(--c1), var(--c2));
+  font-family: "Jua", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; overflow: hidden;
+}
+.scene:not(#blackout)::before,
+.scene:not(#blackout)::after {
+  position: absolute; font-size: 40px; opacity: .7; animation: twinkle 4s ease-in-out infinite; pointer-events: none;
+}
+.scene:not(#blackout)::before { content: "★"; left: 9%; top: 9%; color: #ffb81f; }
+.scene:not(#blackout)::after { content: "●"; right: 10%; bottom: 10%; color: #8fdca9; animation-delay: 1s; }
+
+/* 아기 */
+.baby-wrap { width: min(62vw, 260px); animation: float 5s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-14px); } }
+.bubble {
+  margin-top: 28px; min-height: 5em; max-width: 22em;
+  background: #fff; border-radius: 24px; padding: 20px 24px;
+  font-size: 32px; font-weight: 400; line-height: 1.45; word-break: keep-all;
+  box-shadow: 0 6px 20px rgba(0,0,0,.12); display: flex; align-items: center; justify-content: center;
+}
+.bubble span { animation: pop .9s ease both; }
+@keyframes pop { from { transform: scale(.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* 케이크 */
+.cake-title { font-size: 36px; font-weight: 400; margin: 0 0 8px; }
+.cake-hint { font-size: 24px; margin: 0 0 20px; min-height: 1.6em; }
+.cake-area { position: relative; width: min(70vw, 280px); }
+.cake-area svg { overflow: visible; width: 100%; height: auto; display: block; }
+.flame-hit { position: absolute; left: 50%; top: 0; width: 160px; height: 160px; transform: translate(-50%, -6%); background: none; border: 0; padding: 0; }
+.flame { transform-origin: 50% 100%; transform-box: fill-box; animation: flicker 2.6s ease-in-out infinite alternate; }
+@keyframes flicker { 0% { transform: scale(1, 1) rotate(-4deg); } 50% { transform: scale(1.06, .92) rotate(1deg); } 100% { transform: scale(.96, 1.08) rotate(4deg); } }
+.out .flame { animation: none; opacity: 0; transition: opacity .6s; }
+.smoke { opacity: 0; }
+.out .smoke { animation: smoke 2.2s ease-out both; }
+@keyframes smoke { 0% { opacity: 0; transform: translateY(0); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-22px); } }
+
+/* 암전 / 공개 */
+#blackout { background: var(--night); }
+
+.reveal-text { margin-top: 28px; font-size: 38px; line-height: 1.4; color: #7a2e45; text-shadow: 0 3px 0 rgba(255,255,255,.8); word-break: keep-all; animation: pop 1.6s 1s ease both; }
+.confetti { position: fixed; z-index: 5; width: 10px; height: 16px; border-radius: 2px; pointer-events: none; }
+
+
+/* 공개 화면의 아기는 가만히 */
+#reveal .baby-wrap { animation: none; }
+
+/* 첫 화면: 시작 버튼만 움직인다 */
+.bw, .deco i, #start::before, #start::after { animation: none !important; }
+.reveal-text svg { width: 1.5em; height: 1.4em; vertical-align: -.3em; margin-left: .15em; }
+
+/* 산모수첩: 아이보리 하드커버 스프링 노트 */
+@font-face { font-family: "GowunBatang"; src: url("fonts/GowunBatang.woff2") format("woff2"); font-display: swap; }
+.book-wrap { --P: min(97vw, 64vh, 520px); --H: calc(var(--P) * 1.1); --ink: #3a3631; }
+.zoom { transition: transform 1.6s cubic-bezier(.5,.05,.3,1); }
+.zoom.small { transform: scale(.62); }
+.book { position: relative; width: calc(var(--P) * 2); height: var(--H); perspective: 2600px; transition: transform 1.6s cubic-bezier(.5,.05,.3,1); }
+.book.closed-right, .book.open { transform: translateX(calc(var(--P) * -.5)); }
+.book.closed-left { transform: translateX(calc(var(--P) * .5)); }
+.leaf { position: absolute; left: var(--P); top: 0; width: var(--P); height: var(--H); transform-origin: 0 50%; transform-style: preserve-3d; transition: transform 1.5s cubic-bezier(.5,.05,.3,1); }
+.leaf.turned { transform: rotateY(-180deg); }
+.face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.face.back { transform: rotateY(180deg); }
+.page { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: "GowunBatang", "Noto Serif KR", serif; color: var(--ink); }
+/* 속지: 크림색 종이 + 하드커버 보드 단면 */
+.photo-page, .left-page {
+  background: linear-gradient(180deg, #fcfaf4, #f6f1e4);
+  box-shadow: 0 0 0 4px #e5dcc6, 1px 1px 0 4px #cfc4a8, 4px 7px 12px 4px rgba(0,0,0,.25);
+}
+.photo-page { border-radius: 2px 6px 6px 2px; }
+.left-page { border-radius: 6px 2px 2px 6px; }
+.photo-page::after, .left-page::after { content: ""; position: absolute; top: 0; bottom: 0; width: 12%; pointer-events: none; }
+.photo-page::after { left: 0; background: linear-gradient(90deg, rgba(0,0,0,.1), transparent); }
+.left-page::after { right: 0; background: linear-gradient(270deg, rgba(0,0,0,.1), transparent); }
+/* 스프링 구멍 / 스프링 (무광 은색) */
+.holes { position: absolute; top: 4%; bottom: 4%; width: 12px; display: flex; flex-direction: column; justify-content: space-between; z-index: 1; }
+.holes.l { left: 9px; } .holes.r { right: 9px; }
+.holes i { display: block; width: 12px; height: 9px; border-radius: 50%; background: #8f897b; box-shadow: inset 0 2px 3px rgba(0,0,0,.5); }
+.coils { position: absolute; left: calc(var(--P) - 30px); top: calc(var(--H) * .04 - 5px); height: calc(var(--H) * .92 + 12px); width: 60px; display: flex; flex-direction: column; justify-content: space-between; z-index: 500; pointer-events: none; }
+.coils i { display: block; width: 60px; height: 9px; border-radius: 5px; transform: rotate(-7deg);
+  background: linear-gradient(180deg, #f4f4f4 0%, #b9b9b9 40%, #6e6e6e 80%, #4a4a4a 100%); box-shadow: 0 2px 3px rgba(0,0,0,.35); }
+/* 사진: 폴라로이드 (아래쪽 흰 여백이 두껍다) */
+.pic { position: absolute; left: 9%; width: 82%; top: 4.5%; padding: 3.2% 3.2% 11%; background: #fffefa; transform: rotate(-1.5deg);
+  box-shadow: 0 2px 3px rgba(0,0,0,.18), 0 10px 18px rgba(0,0,0,.25), inset 0 0 0 1px rgba(0,0,0,.05); }
+.pic .img { width: 100%; aspect-ratio: 4 / 3; background: #e9e4d6 center / cover no-repeat; box-shadow: inset 0 0 10px rgba(0,0,0,.18); display: flex; align-items: center; justify-content: center; font-size: calc(var(--P) * .2); color: #b3ab97; }
+.note { position: absolute; left: 24%; right: 9%; top: 72%; margin: 0; font-size: max(18px, calc(var(--P) * .052)); line-height: 1.5; text-align: left; word-break: keep-all; letter-spacing: -.01em; color: #3a3631; }
+.stk { position: absolute; right: 4%; bottom: 3%; font-size: calc(var(--P) * .085); line-height: 1; transform: rotate(10deg); z-index: 3;
+  filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
+.badge { position: absolute; left: 6%; top: 72%; width: 15%; aspect-ratio: 100 / 90; z-index: 3; transform: rotate(-8deg); filter: drop-shadow(0 2px 2px rgba(0,0,0,.22)); }
+.badge svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.badge b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding-bottom: 8%; font-weight: 400; font-size: calc(var(--P) * .046); color: #fff; text-shadow: 0 1px 0 rgba(190,90,100,.6); }
+/* 표지: 아이보리 린넨 + 종이 라벨 */
+.cover { border-radius: 3px 8px 8px 3px; background:
+    repeating-linear-gradient(0deg, rgba(150,90,100,.06) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(150,90,100,.05) 0 1px, transparent 1px 3px),
+    linear-gradient(160deg, #fdeceb, #f6d9dc);
+  box-shadow: 1px 1px 0 #ecc9cd, 2px 2px 0 #deb4ba, 3px 3px 0 #ecc9cd, 5px 8px 12px rgba(0,0,0,.3); }
+.back-cover { border-radius: 8px 3px 3px 8px; }
+.cover .frame { position: absolute; inset: 5%; border: 1px solid rgba(150,100,108,.5); pointer-events: none; }
+.cover .frame::after { content: ""; position: absolute; inset: 4px; border: 1px solid rgba(150,100,108,.28); }
+.bear { position: absolute; left: 50%; top: 11%; width: 44%; transform: translateX(-50%); filter: drop-shadow(0 4px 4px rgba(120,60,70,.2)); }
+.bear svg { display: block; width: 100%; }
+.label { position: absolute; left: 18%; right: 12%; top: 72%; padding: 3.5% 3%; background: #fffafa; border: 1px solid rgba(150,100,108,.6); box-shadow: inset 0 0 0 3px #fffafa, inset 0 0 0 4px rgba(150,100,108,.35), 0 2px 5px rgba(0,0,0,.15); }
+.cover-title { margin: 0; text-align: center; font-weight: 400; font-size: calc(var(--P) * .075); line-height: 1.4; letter-spacing: .1em; color: #5b4448; word-break: keep-all; }
+.back-cover .bear.head { top: 50%; width: 46%; transform: translate(-50%, -50%); }
